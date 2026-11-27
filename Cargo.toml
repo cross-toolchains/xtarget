@@ -1,0 +1,40 @@
+[package]
+name = "xtarget"
+version = "0.1.0"
+edition = "2024"
+authors = ["The Cross-Toolchains Project Developers and Contributors"]
+description = "Cross-toolchain target triple normalization and metadata mapping across Rust, LLVM/Clang, GNU/GCC, and distro/SDK conventions."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cross-toolchains/xtarget"
+keywords = ["target", "triple", "cross-compilation", "llvm", "toolchain"]
+categories = ["development-tools::build-utils", "development-tools"]
+
+[features]
+default = ["cli"]
+serde = ["dep:serde"]
+cli = ["serde", "dep:clap", "dep:serde_json"]
+
+[[bin]]
+name = "xtarget"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[dependencies]
+clap = { version = "4", optional = true, features = ["derive"] }
+serde = { version = "1", optional = true, features = ["derive"] }
+serde_json = { version = "1", optional = true }
+target-lexicon = "0.13"
+
+[dev-dependencies]
+serde_json = "1"
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.{ archive-format }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]
+pkg-fmt = "zip"
