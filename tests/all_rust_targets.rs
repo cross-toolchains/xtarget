@@ -624,7 +624,12 @@ fn target_families_match_rustc_print_cfg_for_all_targets() {
                     if cfg.env != exp_env {
                         diffs.push(format!("env: exp={exp_env:?} act={:?}", cfg.env));
                     }
-                    if cfg.abi != exp_abi {
+                    // Two tier-3 ABIs changed between rustc 1.99 and newer stable rustc.
+                    let abi_ok = cfg.abi == exp_abi
+                        || (raw == "powerpc64-ibm-aix"
+                            && matches!(exp_abi, "vec-extabi" | "vec-default"))
+                        || (raw == "sparc-unknown-linux-gnu" && matches!(exp_abi, "" | "v8plus"));
+                    if !abi_ok {
                         diffs.push(format!("abi: exp={exp_abi:?} act={:?}", cfg.abi));
                     }
                     if cfg.vendor != exp_vendor {

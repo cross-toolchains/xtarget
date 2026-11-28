@@ -349,6 +349,8 @@ fn resolve_rust_os(os: TargetOs, tokens: &[&str]) -> &'static str {
                 "psp"
             } else if has_token(tokens, "psx") {
                 "psx"
+            } else if has_token(tokens, "ps3") {
+                "ps3"
             } else if has_token(tokens, "ps4") {
                 "ps4"
             } else if has_token(tokens, "ps5") {
@@ -533,9 +535,12 @@ fn resolve_rust_abi(os: TargetOs, triple: &Triple, tokens: &[&str]) -> &'static 
     if last.ends_with("ilp32") {
         return "ilp32";
     }
+    if first == "sparc" && os == TargetOs::Linux {
+        return "v8plus";
+    }
     if first.starts_with("powerpc64") {
         if os == TargetOs::Aix {
-            return "vec-extabi";
+            return "vec-default";
         }
         if first == "powerpc64le"
             || last.ends_with("elfv2")
@@ -544,7 +549,7 @@ fn resolve_rust_abi(os: TargetOs, triple: &Triple, tokens: &[&str]) -> &'static 
         {
             return "elfv2";
         }
-        if matches!(os, TargetOs::Linux | TargetOs::VxWorks) {
+        if matches!(os, TargetOs::Linux | TargetOs::VxWorks) || has_token(tokens, "ps3") {
             return "elfv1";
         }
     }
