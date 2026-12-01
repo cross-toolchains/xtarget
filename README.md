@@ -19,10 +19,26 @@ and map them cleanly to compiler flags, Rust `cfg` values, OS/SDK identifiers, a
 
 ## 📦 Install
 
+### From binary
+
 ```sh
 cargo binstall xtarget
-# or from source
+```
+
+### From tarball
+
+Download a prebuilt archive from [Releases](https://github.com/cross-toolchains/xtarget/releases), or extract directly:
+
+```sh
+curl -fsSL https://github.com/cross-toolchains/xtarget/releases/latest/download/xtarget-x86_64-unknown-linux-musl.tar.gz | tar -xz
+```
+
+### From source
+
+```sh
 cargo install xtarget --locked
+# or without --locked
+cargo install xtarget
 ```
 
 ## 🚀 Usage
