@@ -24,6 +24,8 @@ fn cli_host_and_info_json() {
     assert_eq!(parsed["os"], "linux");
     assert_eq!(parsed["libc"], "glibc");
     assert_eq!(parsed["debian_arch"], "amd64");
+    assert_eq!(parsed["rpm_arch"], "x86_64");
+    assert_eq!(parsed["appimage_arch"], "x86_64");
     assert_eq!(parsed["python_platform_tag"], "manylinux_2_31_x86_64");
     assert_eq!(parsed["rust_cfg"]["arch"], "x86_64");
 }
@@ -100,4 +102,57 @@ fn cli_env_formats() {
     let parsed: serde_json::Value =
         serde_json::from_slice(&json.stdout).expect("env --format=json must output valid JSON");
     assert_eq!(parsed["XTARGET_TRIPLE"], "aarch64-apple-darwin");
+    assert!(parsed.get("XTARGET_RPM_ARCH").is_none());
+    assert!(parsed.get("XTARGET_APPIMAGE_ARCH").is_none());
+}
+
+#[test]
+fn cli_rpm_and_appimage_arch() {
+    for (field, target, expected) in [
+        ("rpm-arch", "x86_64-unknown-linux-gnu", "x86_64"),
+        ("rpm_arch", "aarch64-unknown-linux-gnu", "aarch64"),
+        ("rpm-arch", "i686-unknown-linux-gnu", "i686"),
+        ("rpm-arch", "armv7-unknown-linux-gnueabihf", "armv7hl"),
+        ("appimage-arch", "x86_64-unknown-linux-gnu", "x86_64"),
+        ("appimage_arch", "aarch64-unknown-linux-gnu", "aarch64"),
+        ("appimage-arch", "i686-unknown-linux-gnu", "i686"),
+        ("appimage-arch", "armv7-unknown-linux-gnueabihf", "armhf"),
+    ] {
+        let out = Command::new(xtarget_bin())
+            .args(["get", field, target])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{field} {target} failed");
+        assert_eq!(
+            String::from_utf8(out.stdout).unwrap().trim(),
+            expected,
+            "{field} {target}"
+        );
+    }
+
+    // Non-Linux returns None (non-zero without --allow-empty)
+    for field in ["rpm-arch", "appimage-arch"] {
+        let fail = Command::new(xtarget_bin())
+            .args(["get", field, "aarch64-apple-darwin"])
+            .output()
+            .unwrap();
+        assert!(!fail.status.success(), "{field} should fail on macOS");
+
+        let ok = Command::new(xtarget_bin())
+            .args(["get", field, "aarch64-apple-darwin", "--allow-empty"])
+            .output()
+            .unwrap();
+        assert!(ok.status.success());
+        assert_eq!(String::from_utf8(ok.stdout).unwrap().trim(), "");
+    }
+
+    // `env` exposes XTARGET_RPM_ARCH and XTARGET_APPIMAGE_ARCH on Linux
+    let env_json = Command::new(xtarget_bin())
+        .args(["env", "--format=json", "armv7-unknown-linux-gnueabihf"])
+        .output()
+        .unwrap();
+    assert!(env_json.status.success());
+    let parsed: serde_json::Value = serde_json::from_slice(&env_json.stdout).unwrap();
+    assert_eq!(parsed["XTARGET_RPM_ARCH"], "armv7hl");
+    assert_eq!(parsed["XTARGET_APPIMAGE_ARCH"], "armhf");
 }

@@ -58,6 +58,12 @@ $ xtarget get clang-args riscv64-linux-gnu
 $ xtarget get debian-arch armv7-unknown-linux-gnueabihf
 armhf
 
+$ xtarget get rpm-arch armv7-unknown-linux-gnueabihf
+armv7hl
+
+$ xtarget get appimage-arch armv7-unknown-linux-gnueabihf
+armhf
+
 $ xtarget get ohos-abi ohos --loose
 arm64-v8a
 
@@ -71,6 +77,9 @@ $ xtarget info x86_64-linux-gnu.2.31 --json
   "os": "linux",
   "libc": "glibc",
   "debian_arch": "amd64",
+  "alpine_arch": "x86_64",
+  "rpm_arch": "x86_64",
+  "appimage_arch": "x86_64",
   "python_platform_tag": "manylinux_2_31_x86_64",
   ...
 }
@@ -134,7 +143,7 @@ println!("arch={} os={} env={} endian={:?}", cfg.arch, cfg.os, cfg.env, cfg.endi
 | **Core** | `parse`, `parse_loose`, `from_triple`, `host`, `as_str`, `lexicon`, `qualifier` |
 | **Platform & ABI** | `os`, `libc`, `endian`, `pointer_width`, `windows_abi`, `wasm_abi`, `apple_sdk`, `is_*`, `exe_suffix`, `dylib_suffix`, `staticlib_suffix` |
 | **Toolchains** | `rust_triple`, `rust_cfg`, `llvm_triple`, `clang_extra_args`, `gnu_triple`, `ziglang_triple`, `lld_flavor`, `cargo_env_suffix`, `cc_rs_env_suffix`, `cmake_system_name`, `cmake_system_processor` |
-| **Distros & SDKs** | `debian_arch`, `alpine_arch`, `msvc_arch`, `apple_arch`, `android_abi`, `ohos_abi` |
+| **Distros & SDKs** | `debian_arch`, `alpine_arch`, `rpm_arch`, `appimage_arch`, `msvc_arch`, `apple_arch`, `android_abi`, `ohos_abi` |
 | **Ecosystems** | `node_platform`/`arch`, `python_platform_tag`, `golang_os`/`arch`, `jvm_os`/`arch`/`classifier`, `dotnet_rid`, `kotlin_native_target`, `dart_os`/`arch`, `ruby_platform`, `luajit_os`/`arch`, `oci_platform` |
 
 ## ⚖️ License

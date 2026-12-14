@@ -91,6 +91,8 @@ struct InfoOutput<'a> {
     cmake_system_processor: Option<&'static str>,
     debian_arch: Option<&'static str>,
     alpine_arch: Option<&'static str>,
+    rpm_arch: Option<&'static str>,
+    appimage_arch: Option<&'static str>,
     msvc_arch: Option<&'static str>,
     apple_sdk: Option<&'static str>,
     apple_arch: Option<&'static str>,
@@ -237,6 +239,8 @@ fn build_info(t: &Target) -> InfoOutput<'_> {
         cmake_system_processor: t.cmake_system_processor(),
         debian_arch: t.debian_arch(),
         alpine_arch: t.alpine_arch(),
+        rpm_arch: t.rpm_arch(),
+        appimage_arch: t.appimage_arch(),
         msvc_arch: t.msvc_arch(),
         apple_sdk: t.apple_sdk().map(|s| s.sdk_name()),
         apple_arch: t.apple_arch(),
@@ -299,6 +303,8 @@ fn lookup_field(t: &Target, raw_field: &str) -> Result<Option<String>, String> {
         "rust-cfg.pointer-width" => Some(cfg.pointer_width.to_string()),
         "debian-arch" => t.debian_arch().map(ToOwned::to_owned),
         "alpine-arch" => t.alpine_arch().map(ToOwned::to_owned),
+        "rpm-arch" => t.rpm_arch().map(ToOwned::to_owned),
+        "appimage-arch" => t.appimage_arch().map(ToOwned::to_owned),
         "msvc-arch" => t.msvc_arch().map(ToOwned::to_owned),
         "apple-sdk" => t.apple_sdk().map(|s| s.sdk_name().to_string()),
         "apple-arch" => t.apple_arch().map(ToOwned::to_owned),
@@ -370,6 +376,12 @@ fn collect_env_pairs(t: &Target) -> Vec<(&'static str, String)> {
     }
     if let Some(v) = t.alpine_arch() {
         out.push(("XTARGET_ALPINE_ARCH", v.to_string()));
+    }
+    if let Some(v) = t.rpm_arch() {
+        out.push(("XTARGET_RPM_ARCH", v.to_string()));
+    }
+    if let Some(v) = t.appimage_arch() {
+        out.push(("XTARGET_APPIMAGE_ARCH", v.to_string()));
     }
     if let Some(v) = t.msvc_arch() {
         out.push(("XTARGET_MSVC_ARCH", v.to_string()));
@@ -470,6 +482,12 @@ fn print_info_table(t: &Target) {
     }
     if let Some(v) = t.alpine_arch() {
         println!("alpine_arch            : {v}");
+    }
+    if let Some(v) = t.rpm_arch() {
+        println!("rpm_arch               : {v}");
+    }
+    if let Some(v) = t.appimage_arch() {
+        println!("appimage_arch          : {v}");
     }
     if let Some(v) = t.msvc_arch() {
         println!("msvc_arch              : {v}");

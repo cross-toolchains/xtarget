@@ -1,5 +1,5 @@
 //! OS distribution and platform SDK architecture/ABI names
-//! (Debian, Alpine, MSVC/Windows SDK, Android NDK, OpenHarmony NDK, Apple SDK).
+//! (Debian, Alpine, RPM, AppImage, MSVC/Windows SDK, Android NDK, OpenHarmony NDK, Apple SDK).
 
 use target_lexicon::{Architecture, ArmArchitecture, Environment};
 
@@ -47,6 +47,52 @@ impl Target {
             Architecture::Powerpc64le => Some("ppc64le"),
             Architecture::S390x => Some("s390x"),
             Architecture::LoongArch64 => Some("loongarch64"),
+            _ => None,
+        }
+    }
+
+    /// RPM `%_target_cpu` architecture name (`x86_64`, `aarch64`, `i686`, `armv7hl`, ...).
+    pub const fn rpm_arch(&self) -> Option<&'static str> {
+        if !self.is_linux() {
+            return None;
+        }
+        match self.triple.architecture {
+            Architecture::X86_64 => Some("x86_64"),
+            Architecture::Aarch64(_) => Some("aarch64"),
+            Architecture::X86_32(_) => Some("i686"),
+            Architecture::Arm(ArmArchitecture::Armv7 | ArmArchitecture::Arm)
+                if matches!(
+                    self.triple.environment,
+                    Environment::Gnueabihf | Environment::Musleabihf
+                ) =>
+            {
+                Some("armv7hl")
+            }
+            Architecture::Riscv64(_) => Some("riscv64"),
+            Architecture::Powerpc64le => Some("ppc64le"),
+            Architecture::S390x => Some("s390x"),
+            Architecture::LoongArch64 => Some("loongarch64"),
+            _ => None,
+        }
+    }
+
+    /// Official AppImage `ARCH` architecture name (`x86_64`, `aarch64`, `i686`, `armhf`).
+    pub const fn appimage_arch(&self) -> Option<&'static str> {
+        if !self.is_linux() {
+            return None;
+        }
+        match self.triple.architecture {
+            Architecture::X86_64 => Some("x86_64"),
+            Architecture::Aarch64(_) => Some("aarch64"),
+            Architecture::X86_32(_) => Some("i686"),
+            Architecture::Arm(ArmArchitecture::Armv7 | ArmArchitecture::Arm)
+                if matches!(
+                    self.triple.environment,
+                    Environment::Gnueabihf | Environment::Musleabihf
+                ) =>
+            {
+                Some("armhf")
+            }
             _ => None,
         }
     }

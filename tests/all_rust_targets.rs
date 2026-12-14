@@ -275,6 +275,8 @@ fn verifies_orthogonal_os_libc_sdk_and_abi_mappings() {
     );
     assert_eq!(linux.debian_arch(), Some("amd64"));
     assert_eq!(linux.alpine_arch(), Some("x86_64"));
+    assert_eq!(linux.rpm_arch(), Some("x86_64"));
+    assert_eq!(linux.appimage_arch(), Some("x86_64"));
 
     // RISC-V 64 GC
     let rv = Target::parse("riscv64-linux-gnu").unwrap();
@@ -496,6 +498,68 @@ fn verifies_orthogonal_os_libc_sdk_and_abi_mappings() {
         mac.python_platform_tag().as_deref(),
         Some("macosx_11_0_arm64")
     );
+}
+
+#[test]
+fn verifies_rpm_and_appimage_arch_mappings() {
+    // Mainstream Linux 64-bit
+    for raw in ["x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl"] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), Some("x86_64"), "{raw}");
+        assert_eq!(t.appimage_arch(), Some("x86_64"), "{raw}");
+    }
+    for raw in ["aarch64-unknown-linux-gnu", "aarch64-unknown-linux-musl"] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), Some("aarch64"), "{raw}");
+        assert_eq!(t.appimage_arch(), Some("aarch64"), "{raw}");
+    }
+
+    // 32-bit differences: i686 & armv7 hard-float vs soft-float
+    for raw in ["i686-unknown-linux-gnu", "i586-unknown-linux-gnu"] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), Some("i686"), "{raw}");
+        assert_eq!(t.appimage_arch(), Some("i686"), "{raw}");
+    }
+    for raw in [
+        "armv7-unknown-linux-gnueabihf",
+        "armv7-unknown-linux-musleabihf",
+        "arm-unknown-linux-gnueabihf",
+        "arm-unknown-linux-musleabihf",
+    ] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), Some("armv7hl"), "{raw}");
+        assert_eq!(t.appimage_arch(), Some("armhf"), "{raw}");
+    }
+    for raw in ["arm-unknown-linux-gnueabi", "armv7-unknown-linux-gnueabi"] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), None, "{raw}");
+        assert_eq!(t.appimage_arch(), None, "{raw}");
+    }
+
+    // Additional Linux architectures supported by RPM but not AppImage
+    for (raw, expected_rpm) in [
+        ("riscv64gc-unknown-linux-gnu", "riscv64"),
+        ("powerpc64le-unknown-linux-gnu", "ppc64le"),
+        ("s390x-unknown-linux-gnu", "s390x"),
+        ("loongarch64-unknown-linux-gnu", "loongarch64"),
+    ] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), Some(expected_rpm), "{raw}");
+        assert_eq!(t.appimage_arch(), None, "{raw}");
+    }
+
+    // Non-Linux targets always return None
+    for raw in [
+        "x86_64-pc-windows-msvc",
+        "aarch64-apple-darwin",
+        "x86_64-unknown-freebsd",
+        "aarch64-linux-android",
+        "aarch64-unknown-linux-ohos",
+    ] {
+        let t = Target::parse(raw).unwrap();
+        assert_eq!(t.rpm_arch(), None, "{raw}");
+        assert_eq!(t.appimage_arch(), None, "{raw}");
+    }
 }
 
 #[test]
