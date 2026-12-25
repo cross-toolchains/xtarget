@@ -1,6 +1,6 @@
 [package]
 name = "xtarget"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["The Cross-Toolchains Project Developers and Contributors"]
 description = "Cross-toolchain target triple normalization and metadata mapping across Rust, LLVM/Clang, GNU/GCC, and distro/SDK conventions."
